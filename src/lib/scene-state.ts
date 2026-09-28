@@ -48,5 +48,7 @@ export const TIER_BUDGET: Record<
 > = {
   low: { particles: 420, nodes: 9, streams: 0, dpr: [1, 1] },
   mid: { particles: 1100, nodes: 12, streams: 4, dpr: [1, 1.5] },
-  high: { particles: 2400, nodes: 16, streams: 6, dpr: [1, 2] },
+  // dpr capped at 1.5: past that the full-viewport layer costs ~1.8x the
+  // fragments for little visible gain, and it is what drops scroll frames.
+  high: { particles: 2400, nodes: 16, streams: 6, dpr: [1, 1.5] },
 };

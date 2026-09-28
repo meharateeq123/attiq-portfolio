@@ -51,9 +51,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const lenis = new Lenis({
-      duration: 1.15,
-      // Expo-out: fast pickup, long glide — reads as "weighted" rather than laggy.
-      easing: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+      // Lerp rather than a fixed duration: each wheel/trackpad tick blends into
+      // the current glide instead of restarting a tween, so rapid input and
+      // trackpads stay continuous instead of stepping.
+      lerp: 0.09,
       smoothWheel: !reduced,
       // Left false deliberately: native touch scrolling is smoother and far
       // cheaper on mobile than a JS-driven one.

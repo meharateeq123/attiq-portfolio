@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { Laptop } from "./Laptop";
@@ -17,11 +18,27 @@ import { usePerfTier } from "@/lib/use-perf-tier";
  */
 export default function LaptopCanvas() {
   const { reducedMotion } = usePerfTier();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  // A second shadowed context rendering while off-screen competes with the
+  // background scene for every frame of the scroll — only run it when visible.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin: "200px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
+    <div ref={wrapRef} className="h-full w-full">
     <Canvas
+      frameloop={inView ? "always" : "never"}
       shadows
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 32, position: [0, 0.95, 6.8], near: 0.1, far: 40 }}
       onCreated={({ gl, camera }) => {
@@ -61,5 +78,6 @@ export default function LaptopCanvas() {
 
       <Laptop reducedMotion={reducedMotion} />
     </Canvas>
+    </div>
   );
 }
