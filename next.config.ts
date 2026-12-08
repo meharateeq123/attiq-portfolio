@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
 // time — there is no server here to rewrite it at request time. Left off
 // locally (npm run dev) so nothing on the dev server needs the prefix too.
 const isPagesBuild = Boolean(process.env.GITHUB_PAGES);
+// A static export served from the domain root (Netlify drop, Cloudflare Pages,
+// any plain file host): same output as the Pages build, but no path prefix.
+const isRootExport = Boolean(process.env.STATIC_EXPORT);
 
 // Every Pages-only key is added conditionally rather than set to an empty
 // value locally: an empty-string basePath/assetPrefix is still "set" as far as
@@ -23,6 +26,8 @@ const nextConfig: NextConfig = isPagesBuild
         unoptimized: true,
       },
     }
-  : {};
+  : isRootExport
+    ? { output: "export", images: { unoptimized: true } }
+    : {};
 
 export default nextConfig;
