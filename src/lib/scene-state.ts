@@ -18,7 +18,11 @@ export const sceneState = {
   smoothY: 0,
   /** Section index currently in view, used to re-pose the camera. */
   section: 0,
+  /** Continuous slide number from the Stage: 2.5 is halfway from slide 2 to 3. */
+  stage: 0,
   /** Set false when the tab is hidden so the render loop can idle. */
+  /** True while the camera is travelling between stops. */
+  moving: false,
   visible: true,
 };
 
@@ -39,16 +43,15 @@ export type PerfTier = "low" | "mid" | "high";
 
 /**
  * Particle / node budgets per device tier. Mobile gets a genuinely lighter
- * scene. Stream counts are deliberately low: they sit far behind the core as
- * stage haze, and a dense set of them reads as stripes across the headline.
+ * scene.
  */
 export const TIER_BUDGET: Record<
   PerfTier,
-  { particles: number; nodes: number; streams: number; dpr: [number, number] }
+  { particles: number; nodes: number; dpr: [number, number] }
 > = {
-  low: { particles: 420, nodes: 9, streams: 0, dpr: [1, 1] },
-  mid: { particles: 1100, nodes: 12, streams: 4, dpr: [1, 1.5] },
-  // dpr capped at 1.5: past that the full-viewport layer costs ~1.8x the
-  // fragments for little visible gain, and it is what drops scroll frames.
-  high: { particles: 2400, nodes: 16, streams: 6, dpr: [1, 1.5] },
+  low: { particles: 80, nodes: 4, dpr: [1, 1] },
+  mid: { particles: 160, nodes: 6, dpr: [1, 1] },
+  // dpr kept low: the full-viewport layer is soft background art, and extra
+  // fragments there are what drop scroll frames.
+  high: { particles: 260, nodes: 6, dpr: [1, 1.25] },
 };

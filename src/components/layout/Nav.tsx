@@ -24,7 +24,8 @@ export function Nav() {
   useEffect(() => {
     const ids = nav.map((n) => n.href.slice(1));
     const targets = ids
-      .map((id) => document.getElementById(id))
+      // The slide's track, not the section: staged sections are fixed panels.
+      .map((id) => document.querySelector<HTMLElement>(`[data-slide="${id}"]`))
       .filter((el): el is HTMLElement => Boolean(el));
     if (!targets.length) return;
 
@@ -33,7 +34,7 @@ export function Nav() {
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+        if (visible) setActive((visible.target as HTMLElement).dataset.slide ?? "hero");
       },
       // A band across the middle of the viewport decides what counts as "here".
       { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.25, 0.5, 1] },
@@ -61,7 +62,7 @@ export function Nav() {
         className={[
           "fixed inset-x-0 top-0 z-50 transition-all duration-500",
           scrolled
-            ? "border-b border-[color:var(--line)] bg-[rgba(4,7,14,0.72)] backdrop-blur-xl"
+            ? "border-b border-[color:var(--line)] bg-[rgba(18,28,60,0.94)]"
             : "border-b border-transparent bg-transparent",
         ].join(" ")}
       >
@@ -138,7 +139,7 @@ export function Nav() {
       <div
         className={[
           "fixed inset-0 z-40 flex flex-col justify-center gap-2 px-8 md:hidden",
-          "bg-[rgba(3,5,11,0.96)] backdrop-blur-2xl transition-all duration-500",
+          "bg-[rgba(15,23,51,0.97)] backdrop-blur-2xl transition-all duration-500",
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         ].join(" ")}
       >

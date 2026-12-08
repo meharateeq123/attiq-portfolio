@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 import { profile, heroStats, edgeMotifs } from "@/config/site";
 import { HeroName } from "../ui/HeroName";
 import { Button } from "../ui/Button";
@@ -26,7 +26,6 @@ const FLICKER = 0.045;
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
   const { scrollTo } = useSmoothScroll();
 
   useLayoutEffect(() => {
@@ -115,27 +114,9 @@ export function Hero() {
         // Starts while the last glyphs are still resolving.
         `-=${CHURN + 0.15}`,
       );
-
-      // The copy drifts up and dissolves as the section leaves — it hands the
-      // frame over to the 3D scene rather than just scrolling away.
-      gsap.to(copy.current, {
-        y: -90,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: el,
-          start: "top top",
-          end: "bottom 30%",
-          scrub: 0.6,
-        },
-      });
     }, el);
 
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => {
-      cancelAnimationFrame(id);
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -159,7 +140,7 @@ export function Hero() {
 
       <div className="mx-auto w-full max-w-[1400px]">
         {/* Capped so the copy column never runs into the 3D core on the right */}
-        <div ref={copy} className="max-w-[min(100%,46rem)]">
+        <div className="max-w-[min(100%,46rem)]">
           {/* Leads the sequence rather than joining the group below the name:
               a line that sits above the headline should not arrive after it. */}
           <p data-hero-lead className="eyebrow mb-6 opacity-0">

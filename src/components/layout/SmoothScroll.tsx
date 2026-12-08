@@ -38,7 +38,19 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         // A stopped instance ignores scrollTo, so resume before jumping — this
         // is the path taken when a link inside the mobile menu is tapped.
         lenis.start();
-        lenis.scrollTo(target, { offset: -80, duration: 1.4 });
+        // On the stage a section is a fixed panel, so "#about" means the point
+        // in its track where it has just finished dissolving in.
+        const slide =
+          typeof target === "string"
+            ? document.querySelector<HTMLElement>(`.stage[data-staged] > [data-slide="${target.slice(1)}"]`)
+            : null;
+        if (slide) {
+          const top = slide.getBoundingClientRect().top + window.scrollY;
+          const lead = slide.previousElementSibling ? window.innerHeight * 0.4 : 0;
+          lenis.scrollTo(top + lead, { duration: 1.4 });
+          return;
+        }
+        lenis.scrollTo(target, { offset: typeof target === "string" ? -80 : 0, duration: 1.4 });
       },
       stop: () => lenisRef.current?.stop(),
       start: () => lenisRef.current?.start(),
@@ -54,7 +66,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       // Lerp rather than a fixed duration: each wheel/trackpad tick blends into
       // the current glide instead of restarting a tween, so rapid input and
       // trackpads stay continuous instead of stepping.
-      lerp: 0.09,
+      lerp: 0.12,
       smoothWheel: !reduced,
       // Left false deliberately: native touch scrolling is smoother and far
       // cheaper on mobile than a JS-driven one.

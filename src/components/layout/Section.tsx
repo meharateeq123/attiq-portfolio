@@ -33,8 +33,8 @@ export function Section({
         "py-24 sm:py-28 lg:py-36",
         // Kept deliberately translucent: the fixed 3D environment is meant to
         // stay visible through every section, not just the hero.
-        tone === "veil" ? "bg-[rgba(3,5,11,0.62)]" : "",
-        tone === "default" ? "bg-[rgba(3,5,11,0.4)]" : "",
+        tone === "veil" ? "bg-[rgba(28,40,86,0.55)]" : "",
+        tone === "default" ? "bg-[rgba(15,23,51,0.25)]" : "",
         className,
       ].join(" ")}
     >

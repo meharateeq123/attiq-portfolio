@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { whenShown } from "@/lib/when-shown";
 import { agentic } from "@/config/site";
 import { Section, SectionIndex } from "../layout/Section";
 import { DisplayHeading } from "../ui/DisplayHeading";
@@ -26,41 +27,33 @@ export function AgenticSystems() {
       return;
     }
 
+    let tl: gsap.core.Timeline | undefined;
     const ctx = gsap.context(() => {
       const steps = gsap.utils.toArray<HTMLElement>("[data-step]");
       const isDesktop = window.matchMedia("(min-width: 768px)").matches;
 
       // The connector fills horizontally on desktop, vertically when stacked.
-      gsap.fromTo(
+      tl = gsap.timeline({ paused: true });
+      tl.fromTo(
         "[data-progress]",
         { scaleX: isDesktop ? 0 : 1, scaleY: isDesktop ? 1 : 0 },
-        {
-          scaleX: 1,
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top 72%", end: "bottom 78%", scrub: 0.5 },
-        },
+        { scaleX: 1, scaleY: 1, duration: 1.8, ease: "power2.inOut" },
+        0,
       );
 
       steps.forEach((step, i) => {
-        gsap.fromTo(
+        tl?.fromTo(
           step,
           { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "expo.out",
-            scrollTrigger: { trigger: step, start: "top 88%", once: true },
-            delay: i * 0.05,
-          },
+          { opacity: 1, y: 0, duration: 0.9, ease: "expo.out" },
+          i * 0.3,
         );
       });
     }, el);
 
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const off = whenShown(el, () => tl?.play());
     return () => {
-      cancelAnimationFrame(id);
+      off();
       ctx.revert();
     };
   }, []);

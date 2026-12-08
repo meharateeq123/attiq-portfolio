@@ -4,30 +4,30 @@
    DESIGN TOKENS
    ============================================================ */
 :root {
-  /* Surfaces — deep cinematic navy */
-  --ink-950: #03050b;
-  --ink-900: #060911;
-  --ink-850: #090e1a;
-  --ink-800: #0d1424;
-  --ink-750: #121b2e;
+  /* Surfaces — lifted indigo navy */
+  --ink-950: #0f1733;
+  --ink-900: #141e40;
+  --ink-850: #19254c;
+  --ink-800: #1f2d59;
+  --ink-750: #263767;
 
   /* Accents — blue / cyan */
-  --blue-300: #8cc2ff;
-  --blue-400: #57a6ff;
-  --blue-500: #2b86f5;
-  --blue-600: #1566d6;
-  --cyan-300: #7ee8ff;
-  --cyan-400: #35d0f5;
+  --blue-300: #a9d2ff;
+  --blue-400: #6fb8ff;
+  --blue-500: #3d9bff;
+  --blue-600: #3a7bf0;
+  --cyan-300: #8ff2ff;
+  --cyan-400: #46e0ff;
 
   /* Type */
-  --text: #e9eefb;
-  --text-soft: #b9c4d8;
-  --muted: #8593ad;
-  --dim: #5a6880;
+  --text: #f4f7ff;
+  --text-soft: #d3ddf2;
+  --muted: #a8b6d4;
+  --dim: #7d8cae;
 
   /* Lines */
-  --line: rgba(125, 165, 225, 0.14);
-  --line-soft: rgba(125, 165, 225, 0.08);
+  --line: rgba(150, 190, 255, 0.24);
+  --line-soft: rgba(150, 190, 255, 0.13);
   --line-hot: rgba(87, 166, 255, 0.45);
 
   /* Glow */
@@ -251,20 +251,13 @@ html.lenis body {
    ============================================================ */
 .panel {
   background:
-    linear-gradient(165deg, rgba(23, 38, 66, 0.62) 0%, rgba(9, 14, 26, 0.72) 62%),
-    rgba(6, 9, 17, 0.5);
+    linear-gradient(165deg, rgba(52, 78, 140, 0.62) 0%, rgba(28, 41, 84, 0.76) 62%),
+    rgba(20, 30, 64, 0.5);
   border: 1px solid var(--line);
 }
 
-/* Backdrop blur is the single most expensive thing on this page and there are
-   a dozen panels on screen at once. Desktop only — phones get the (already
-   opaque enough) gradient fill instead, which is what keeps scrolling smooth. */
-@media (min-width: 768px) {
-  .panel {
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-}
+/* No backdrop blur on panels: the canvas behind them animates, so every panel
+   would be re-blurred every frame. The gradient fill is opaque enough. */
 
 .hairline {
   border-top: 1px solid var(--line-soft);
@@ -286,8 +279,8 @@ html.lenis body {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
+  /* Plain alpha: a full-screen blend mode is recomposited every frame. */
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -321,8 +314,9 @@ html.lenis body {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(78% 72% at 50% 45%, transparent 42%, rgba(3, 5, 11, 0.55) 82%, rgba(3, 5, 11, 0.9) 100%),
-    linear-gradient(to bottom, rgba(3, 5, 11, 0.75) 0%, transparent 22%, transparent 74%, rgba(3, 5, 11, 0.85) 100%);
+    radial-gradient(60% 55% at 72% 38%, rgba(70, 130, 255, 0.24) 0%, transparent 70%),
+    radial-gradient(55% 50% at 12% 88%, rgba(130, 90, 240, 0.2) 0%, transparent 70%),
+    linear-gradient(to bottom, rgba(15, 23, 51, 0.4) 0%, transparent 22%, transparent 74%, rgba(15, 23, 51, 0.45) 100%);
 }
 
 /* Label layer sits above the vignette so the chips never get dimmed by it. */
@@ -370,8 +364,6 @@ html.lenis body {
   padding: 0.5rem 0.9rem;
   border: 1px solid rgba(96, 176, 255, 0.42);
   background: linear-gradient(150deg, rgba(18, 46, 88, 0.72), rgba(6, 12, 24, 0.6));
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   box-shadow:
     0 0 24px -6px rgba(51, 140, 245, 0.8),
     inset 0 0 18px -10px rgba(140, 200, 255, 0.9);
@@ -443,6 +435,39 @@ html.lenis body {
 .above {
   position: relative;
   z-index: 1;
+}
+
+/* ============================================================
+   STAGE — sections change in place (see Stage.tsx)
+   ============================================================ */
+.stage[data-staged] [data-panel] {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+}
+.stage[data-staged] [data-inner] {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Top centre, so a shrunk tall section still starts at the top. */
+  transform-origin: 50% 0;
+}
+/* The panel is the page now: no per-section tint or rule, and tighter air. */
+.stage[data-staged] section:not(#hero) {
+  padding-top: calc(var(--nav-h) + 1.5rem);
+  padding-bottom: 2rem;
+  background: transparent;
+}
+.stage[data-staged] section > .h-px {
+  display: none;
+}
+/* Calms the 3D scene behind dense copy; the hero keeps it clear. */
+.stage[data-staged] [data-slide]:not([data-slide="hero"]) [data-panel] {
+  background: radial-gradient(90% 80% at 50% 50%, rgba(15, 23, 51, 0.62), rgba(15, 23, 51, 0.3));
 }
 
 /* ============================================================

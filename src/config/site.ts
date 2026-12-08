@@ -44,7 +44,7 @@ export const nav = [
  * HERO STATS — edit freely. Keep them qualitative rather than inventing metrics.
  * ------------------------------------------------------------------------- */
 export const heroStats = [
-  { value: "1+", label: "Years Experience" },
+  { value: "2+", label: "Years Experience" },
   { value: "AI", label: "Focused" },
   { value: "∞", label: "Always Learning" },
 ];
@@ -60,7 +60,7 @@ export const about = {
   eyebrow: "About Me",
   headline: ["Turning ideas into", "intelligent systems"],
   body: [
-    `I'm ${profile.name}, an Agentic Developer with a year of hands-on experience building AI-powered applications, automations, and full-stack solutions.`,
+    `I'm ${profile.name}, an Agentic Developer with over two years of hands-on experience building AI-powered applications, automations, and full-stack solutions.`,
     "I enjoy working with modern technologies, exploring AI agents, and creating systems that solve real-world problems — the kind that keep working long after I close the laptop.",
   ],
   pillars: [
@@ -72,10 +72,31 @@ export const about = {
 } as const;
 
 /* ---------------------------------------------------------------------------
- * 02 · WHAT I BUILD
+ * 02 · COURSEWORK
+ * ------------------------------------------------------------------------- */
+export const coursework = {
+  index: "02",
+  eyebrow: "Coursework",
+  headline: ["The foundations", "I study"],
+  body: "Artificial intelligence, computer science and mathematics, studied alongside the building.",
+  groups: [
+    {
+      group: "Artificial Intelligence",
+      items: ["Artificial Intelligence", "Programming for AI", "Machine Learning", "Neural Networks", "Knowledge Representation"],
+    },
+    {
+      group: "Computer Science",
+      items: ["Programming Fundamentals", "Object Oriented Programming", "Data Structures", "Algorithms", "Database Systems", "Operating Systems", "Computer Networks"],
+    },
+    { group: "Mathematics", items: ["Calculus", "Linear Algebra", "Probability & Statistics", "Discrete Structures"] },
+  ],
+} as const;
+
+/* ---------------------------------------------------------------------------
+ * 03 · WHAT I BUILD
  * ------------------------------------------------------------------------- */
 export const capabilities = {
-  index: "02",
+  index: "03",
   eyebrow: "What I Build",
   headline: ["From prompts", "to real solutions"],
   body: "I create AI agents, automations, and full-stack products that make work easier and smarter.",
@@ -108,10 +129,10 @@ export const capabilities = {
 } as const;
 
 /* ---------------------------------------------------------------------------
- * 03 · AGENTIC SYSTEMS — the loop that defines the work
+ * 04 · AGENTIC SYSTEMS — the loop that defines the work
  * ------------------------------------------------------------------------- */
 export const agentic = {
-  index: "03",
+  index: "04",
   eyebrow: "Agentic Systems",
   headline: ["Systems that", "close the loop"],
   body: "An agent is only useful when it can sense a situation, decide what to do, act on it, and get better next time. That loop is what I design around.",
@@ -140,7 +161,7 @@ export const agentic = {
 } as const;
 
 /* ---------------------------------------------------------------------------
- * 04 · SELECTED WORK
+ * 05 · SELECTED WORK
  * ----------------------------------------------------------------------------
  * ADD / REMOVE / REORDER PROJECTS HERE. Set `demo` and `code` to real URLs when
  * you have them — a `#` value simply hides that link on the card.
@@ -160,7 +181,7 @@ export type Project = {
 const GH = "https://github.com/meharateeq123";
 
 export const work = {
-  index: "04",
+  index: "05",
   eyebrow: "Selected Work",
   headline: ["Projects", "I have shipped"],
   body: "Real repositories rather than case studies. Each card links straight to the source on GitHub.",
@@ -174,6 +195,14 @@ export const work = {
         "A tool for cutting and assembling video — a timeline to arrange clips on, edits applied non-destructively, and an export at the end of it.",
       tags: ["TypeScript", "Video", "Web"],
       demo: "#",
+      code: "#",
+    },
+    {
+      title: "Bloom Bunkers",
+      summary:
+        "A live website for a school and its sister services, with an admin panel the owner uses to update text, photos and videos without touching code.",
+      tags: ["Web", "Admin Panel", "Live"],
+      demo: "https://bloombunkers.com/",
       code: "#",
     },
     {
@@ -224,10 +253,10 @@ export const work = {
 } as const;
 
 /* ---------------------------------------------------------------------------
- * 05 · TECH STACK
+ * 06 · TECH STACK
  * ------------------------------------------------------------------------- */
 export const stack = {
-  index: "05",
+  index: "06",
   eyebrow: "Tech Stack",
   headline: ["Tools I reach", "for every day"],
   body: "A focused toolkit rather than a long list — the things I actually build with.",
@@ -243,13 +272,13 @@ export const stack = {
 } as const;
 
 /* ---------------------------------------------------------------------------
- * 06 · IMPACT — qualitative outcomes + an honest timeline. No invented metrics.
+ * 07 · IMPACT — qualitative outcomes + an honest timeline. No invented metrics.
  * ------------------------------------------------------------------------- */
 export const impact = {
-  index: "06",
+  index: "07",
   eyebrow: "Impact",
-  headline: ["One year in", "and still exploring"],
-  body: "A year of hands-on building, working with modern technologies and continuously learning new tools across the AI and development space.",
+  headline: ["Two years in", "and still exploring"],
+  body: "More than two years of hands-on building, working with modern technologies and continuously learning new tools across the AI and development space.",
   /** Qualitative outcome statements — edit to match your own experience. */
   outcomes: [
     { title: "Less manual work", desc: "Processes that used to need a person watching them now run on their own." },
@@ -265,16 +294,16 @@ export const impact = {
 } as const;
 
 /* ---------------------------------------------------------------------------
- * 07 · CONTACT
+ * 08 · CONTACT
  * ------------------------------------------------------------------------- */
 export const contact = {
-  index: "07",
+  index: "08",
   eyebrow: "Let's Connect",
   headline: ["Let's build something", "intelligent together."],
   body: "Have an idea, a project, or a workflow that should be automated? I'd love to hear about it.",
   /** Set any href to "" to hide that social link. */
   socials: [
-    { label: "GitHub", href: "", icon: "github" },
+    { label: "GitHub", href: "https://github.com/meharateeq123", icon: "github" },
     { label: "LinkedIn", href: "", icon: "linkedin" },
     { label: "X", href: "", icon: "x" },
     { label: "YouTube", href: "", icon: "youtube" },

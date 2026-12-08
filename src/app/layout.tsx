@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Bebas_Neue, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/config/site";
 
@@ -22,6 +22,14 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   weight: ["400", "500"],
+  display: "swap",
+});
+
+/* The tall condensed face of the captions in the 3D world. */
+const bebas = Bebas_Neue({
+  subsets: ["latin"],
+  variable: "--font-poster",
+  weight: "400",
   display: "swap",
 });
 
@@ -56,8 +64,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#03050b",
+  themeColor: "#0f1733",
   colorScheme: "dark",
+  viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
   // Never block zoom — the type is large but users still need to pinch.
@@ -66,8 +75,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable}`}>
-      <body className="grain relative bg-ink-950 text-text antialiased">{children}</body>
+    <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable} ${bebas.variable}`}>
+      <body className="relative bg-ink-950 text-text antialiased">{children}</body>
     </html>
   );
 }

@@ -1,0 +1,643 @@
+/* The page itself never moves. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.w-canvas,
+.w-shade {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+}
+.w-canvas {
+  z-index: 0;
+  background: #15161b;
+}
+/* Darkens only the caption's side and the header strip. */
+.w-shade {
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(14, 15, 19, 0.9) 0%, rgba(14, 15, 19, 0.65) 28%, transparent 48%),
+    linear-gradient(180deg, rgba(14, 15, 19, 0.65) 0%, transparent 16%);
+}
+
+/* --- header ------------------------------------------------------------- */
+.w-head {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(0.9rem + env(safe-area-inset-top)) clamp(0.75rem, 4vw, 3.5rem) 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.w-head button {
+  cursor: pointer;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.w-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+}
+.w-brand i,
+.w-loader i {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.7rem;
+  background: var(--accent, #6ea8ff);
+  color: #08101f;
+  font-family: var(--font-poster), var(--font-display);
+  font-style: normal;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  transition: background-color 0.6s;
+}
+.w-brand b {
+  display: block;
+  color: #fff;
+}
+.w-brand small {
+  display: block;
+  font-size: 0.58rem;
+  color: var(--muted);
+}
+.w-head nav {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  background: rgba(20, 22, 30, 0.82);
+}
+.w-head nav button {
+  color: var(--text-soft);
+  padding: 0.5rem 0.9rem;
+  border-radius: 99px;
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+.w-head nav button:hover {
+  color: #fff;
+}
+.w-head nav button[data-on="true"] {
+  color: #08101f;
+  background: #fff;
+}
+
+/* --- captions ----------------------------------------------------------- */
+.w-step {
+  position: fixed;
+  left: clamp(1rem, 4vw, 3.5rem);
+  /* Captions start high, just under the header. */
+  top: clamp(4.75rem, 12vh, 8rem);
+  z-index: 3;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100svh - clamp(4.75rem, 12vh, 8rem) - 0.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  text-shadow: 0 1px 12px rgba(4, 6, 16, 0.85);
+  /* Leaving: quick. */
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    visibility 0s 0.22s;
+}
+/* Arriving: as the camera settles. */
+.w-step[data-live="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s ease 0.4s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s,
+    visibility 0s 0.4s;
+}
+.w-step[data-live="true"] > div > * {
+  animation: w-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s backwards;
+}
+.w-step[data-live="true"] > div > :nth-child(2) {
+  animation-delay: 0.51s;
+}
+.w-step[data-live="true"] > div > :nth-child(3) {
+  animation-delay: 0.57s;
+}
+.w-step[data-live="true"] > div > :nth-child(4) {
+  animation-delay: 0.63s;
+}
+.w-step[data-live="true"] > div > :nth-child(n + 5) {
+  animation-delay: 0.69s;
+}
+@keyframes w-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+.w-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+.w-title {
+  font-family: var(--font-poster), var(--font-display);
+  font-size: min(5.2vw + 0.6rem, 9vh, 4.8rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: #fff;
+  margin-bottom: 0.8rem;
+}
+.w-title span {
+  display: block;
+}
+.w-name {
+  font-size: min(8vw + 0.6rem, 16vh, 7.5rem);
+}
+.w-name small {
+  display: block;
+  font-size: 0.42em;
+  letter-spacing: 0.34em;
+}
+.w-name .w-word {
+  display: inline-block;
+  white-space: nowrap;
+  perspective: 600px;
+}
+.w-name .w-ch {
+  display: inline-block;
+  opacity: 0;
+}
+/* Replays each time the visitor comes back to the first stop. */
+.w-step[data-live="true"] .w-ch {
+  animation: w-letter 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+@keyframes w-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotateX(-90deg) scale(0.7);
+    color: var(--accent);
+  }
+  60% {
+    color: var(--accent);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.w-role {
+  font-family: var(--font-mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-bottom: 0.7rem;
+}
+.w-body {
+  font-size: clamp(0.82rem, 1.9vh, 1rem);
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin-bottom: 0.7rem;
+}
+.w-list li {
+  border-top: 1px solid rgba(190, 210, 255, 0.18);
+  padding: min(0.9vh, 0.55rem) 0;
+}
+.w-list b {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: clamp(0.8rem, 1.8vh, 0.95rem);
+  color: #fff;
+}
+.w-list a {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.w-list span {
+  display: block;
+  font-size: clamp(0.72rem, 1.6vh, 0.85rem);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.w-group {
+  border-top: 1px solid rgba(190, 210, 255, 0.18);
+  padding: 0.6rem 0 0.35rem;
+}
+.w-group h3 {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+}
+.w-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.w-chips li {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.28rem 0.7rem;
+  font-size: clamp(0.7rem, 1.6vh, 0.8rem);
+  color: #eef2fc;
+}
+.w-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.w-btn {
+  cursor: pointer;
+  border: 1px solid rgba(220, 232, 255, 0.35);
+  border-radius: 99px;
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+  transition:
+    border-color 0.3s,
+    transform 0.3s;
+}
+.w-btn:hover {
+  border-color: #fff;
+  transform: translateY(-2px);
+}
+.w-solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #08101f;
+  text-shadow: none;
+}
+.w-stats {
+  display: flex;
+  gap: 2rem;
+}
+.w-stats strong {
+  display: block;
+  font-family: var(--font-poster), var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #fff;
+}
+.w-stats span,
+.w-foot {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.w-mail {
+  display: block;
+  font-family: var(--font-poster), var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+/* --- progress and next -------------------------------------------------- */
+.w-bar {
+  position: fixed;
+  right: clamp(0.75rem, 4vw, 3.5rem);
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.w-count b {
+  color: #fff;
+}
+.w-track {
+  display: flex;
+  gap: 3px;
+}
+.w-track button {
+  cursor: pointer;
+  width: 18px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+.w-track button::after {
+  content: "";
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background-color 0.4s;
+}
+.w-track button[data-on="true"]::after {
+  background: var(--accent);
+}
+.w-next {
+  cursor: pointer;
+  min-width: 11rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  background: rgba(20, 22, 30, 0.82);
+  color: #fff;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+
+/* --- loader ------------------------------------------------------------- */
+.w-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background: #15161b;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
+}
+.w-loader[data-done="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+.w-loader i {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1.1rem;
+  font-size: 1.9rem;
+}
+.w-loader p {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.w-loader span {
+  width: 9rem;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.w-loader span::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: #6ea8ff;
+  animation: w-load 1s ease-in-out infinite;
+}
+@keyframes w-load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* --- smaller wide screens ----------------------------------------------- */
+@media (orientation: landscape) and (max-width: 1100px) {
+  .w-brand span,
+  .w-track,
+  .w-count {
+    display: none;
+  }
+  .w-step {
+    width: 48vw;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .w-head {
+    padding-block: 0.5rem;
+  }
+  .w-step {
+    top: 3.9rem;
+    max-height: calc(100svh - 4.4rem);
+  }
+  .w-title {
+    font-size: 2rem;
+  }
+  .w-list span,
+  .w-body {
+    display: none;
+  }
+}
+
+/* --- phones and tall screens: scene on top, a card of words below ------- */
+@media (orientation: portrait) {
+  .w-shade {
+    background:
+      linear-gradient(180deg, rgba(14, 15, 19, 0.75) 0%, transparent 13%),
+      linear-gradient(0deg, rgba(14, 15, 19, 0.85) 0%, transparent 50%);
+  }
+  .w-brand span,
+  .w-count {
+    display: none;
+  }
+  .w-head nav button {
+    padding: 0.55rem clamp(0.5rem, 2.4vw, 0.9rem);
+    letter-spacing: 0.08em;
+    font-size: 0.62rem;
+  }
+  /* The initials already lead home. */
+  .w-head nav button:first-child {
+    display: none;
+  }
+  .w-step {
+    top: auto;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: calc(4.1rem + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 36rem;
+    margin-inline: auto;
+    max-height: 54svh;
+    padding: 1.15rem 1.15rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, rgba(34, 37, 50, 0.95), rgba(19, 21, 29, 0.97));
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    text-shadow: none;
+  }
+  .w-step::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.15rem;
+    width: 3rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--accent);
+  }
+  .w-kicker {
+    font-size: 0.58rem;
+    margin-bottom: 0.45rem;
+  }
+  .w-title {
+    font-size: min(9vw, 4.8vh, 3rem);
+    margin-bottom: 0.55rem;
+  }
+  .w-name {
+    font-size: min(14.5vw, 8vh, 5rem);
+  }
+  .w-body {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-bottom: 0.6rem;
+  }
+  .w-body + .w-body {
+    display: none;
+  }
+  .w-role {
+    font-size: 0.66rem;
+    margin-bottom: 0.45rem;
+  }
+  .w-actions {
+    margin: 0.7rem 0;
+  }
+  .w-btn {
+    padding: 0.7rem 1rem;
+    font-size: 0.62rem;
+  }
+  .w-solid {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .w-stats {
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .w-stats strong {
+    font-size: 1.5rem;
+  }
+  .w-stats span {
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+  }
+  /* Lists become tiles, two to a row. */
+  .w-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .w-list li {
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 0.8rem;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.55rem 0.7rem;
+  }
+  .w-list b {
+    font-size: 0.76rem;
+    line-height: 1.3;
+  }
+  .w-list span {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    margin-top: 0.15rem;
+  }
+  [data-id="build"] .w-list span,
+  [data-id="agentic"] .w-list span {
+    display: none;
+  }
+  [data-id="impact"] .w-list,
+  .w-projects {
+    grid-template-columns: 1fr;
+  }
+  .w-projects span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  [data-id="work-2"] .w-projects span {
+    -webkit-line-clamp: 1;
+  }
+  .w-group {
+    padding: 0.45rem 0 0.2rem;
+  }
+  .w-chips {
+    gap: 0.28rem;
+  }
+  .w-chips li {
+    padding: 0.2rem 0.55rem;
+    font-size: 0.66rem;
+  }
+  [data-id="courses"] .w-body,
+  [data-id="stack"] .w-body {
+    display: none;
+  }
+  [data-id="courses"] .w-title span {
+    display: inline;
+  }
+  .w-mail {
+    font-size: 1.3rem;
+  }
+  .w-bar {
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: calc(0.65rem + env(safe-area-inset-bottom));
+    max-width: 36rem;
+    margin-inline: auto;
+    gap: 0.6rem;
+  }
+  .w-track {
+    flex: 1;
+  }
+  .w-track button {
+    flex: 1;
+    width: auto;
+  }
+  .w-next {
+    min-width: 8.5rem;
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-step[data-live="true"] > div > * {
+    animation: none;
+  }
+}

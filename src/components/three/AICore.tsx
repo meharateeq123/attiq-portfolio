@@ -111,22 +111,22 @@ export function AICore({ reducedMotion = false }: { reducedMotion?: boolean }) {
 
   const mats = useMemo(() => {
     const shell = new THREE.MeshStandardMaterial({
-      color: "#1e2c43",
-      metalness: 0.97,
-      roughness: 0.17,
-      envMapIntensity: 2.4,
+      color: "#5f7fc4",
+      metalness: 0.85,
+      roughness: 0.24,
+      envMapIntensity: 2.8,
     });
     const ring = new THREE.MeshStandardMaterial({
-      color: "#2b405f",
+      color: "#86a8ea",
       metalness: 1,
       roughness: 0.24,
       envMapIntensity: 2.6,
     });
     const block = new THREE.MeshStandardMaterial({
-      color: "#101f36",
-      metalness: 0.9,
-      roughness: 0.26,
-      emissive: new THREE.Color("#0b2f5c"),
+      color: "#3d62a8",
+      metalness: 0.8,
+      roughness: 0.28,
+      emissive: new THREE.Color("#2366c4"),
       emissiveIntensity: 0.8,
       envMapIntensity: 1.8,
     });

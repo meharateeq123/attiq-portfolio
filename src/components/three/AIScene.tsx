@@ -6,11 +6,25 @@ import * as THREE from "three";
 import { AICore } from "./AICore";
 import { NodeNetwork } from "./NodeNetwork";
 import { ParticleField } from "./ParticleField";
-import { DataStreams } from "./DataStreams";
 import { GridFloor } from "./GridFloor";
 import { StudioEnvironment } from "./StudioEnv";
 import { sceneState, TIER_BUDGET, type PerfTier } from "@/lib/scene-state";
 import { coreNodes } from "@/config/site";
+
+/**
+ * One viewpoint per slide:
+ * [coreX, coreY, coreScale, cameraX, cameraY, cameraZ, coreTurn]
+ */
+const POSES: readonly number[][] = [
+  [4.6, -0.4, 0.8, 0, 0.4, 12, 0], // hero: core clear of the headline
+  [-4.2, 0.3, 1.1, 2.5, 1.8, 10.5, 1.2], // about
+  [4.4, 0, 1.0, -3.0, -1.2, 11.5, 2.5], // build
+  [0, -1.2, 1.25, 0, 4.5, 11, 3.6], // agentic: looking down on it
+  [-4.8, -0.2, 0.95, -2.0, 0.2, 13.5, 4.7], // work
+  [5.2, 1.2, 0.85, 3.0, -1.6, 11.5, 5.9], // stack: from below
+  [-3.6, -0.6, 1.05, 1.0, 3.0, 12.5, 7.0], // impact
+  [4.8, -0.3, 0.85, 0, 0.8, 11.5, 8.2], // contact: beside the copy
+];
 
 /**
  * Composes the environment and drives the camera from scroll + pointer.
@@ -41,46 +55,39 @@ export function AIScene({ tier, reducedMotion }: { tier: PerfTier; reducedMotion
 
     const s = sceneState.scroll;
 
+    // --- pose for this slide ---------------------------------------------
+    // Narrow screens have no stage, so their slide number comes from scroll.
+    const at = isNarrow ? s * (POSES.length - 1) : sceneState.stage;
+    const i = Math.min(POSES.length - 2, Math.max(0, Math.floor(at)));
+    const t = THREE.MathUtils.smoothstep(at - i, 0, 1);
+    const mix = (k: number) => THREE.MathUtils.lerp(POSES[i][k], POSES[i + 1][k], t);
+
     // --- scene placement -------------------------------------------------
     if (root.current) {
-      // How much of the hero pose is still in effect (1 at the very top).
-      const heroWeight = THREE.MathUtils.clamp(1 - s * 7, 0, 1);
+      const offsetX = isNarrow ? 0 : mix(0);
+      // On narrow screens the core drops below the hero copy.
+      const narrowDrop = isNarrow ? -1.5 * THREE.MathUtils.clamp(1 - at, 0, 1) : 0;
+      const scale = mix(2) * (isNarrow ? 0.65 : 1);
 
-      // Hero: the core sits in the right half so the headline owns the left.
-      // After that it sweeps side to side across the page so every section
-      // gets it passing behind the copy rather than losing it entirely.
-      const heroOffset = isNarrow ? 0 : 3.8;
-      const sweep = isNarrow ? 0 : Math.cos(s * Math.PI * 2.6) * 3.4;
-      const offsetX = heroOffset * heroWeight + sweep * (1 - heroWeight);
-
-      root.current.position.x += (offsetX - root.current.position.x) * damp * 0.4;
-
-      // Rises and falls gently instead of sinking permanently out of frame.
-      // On narrow screens the core has no empty column to sit in, so during the
-      // hero it drops below the copy rather than sitting behind the headline.
-      const narrowDrop = isNarrow ? -1.5 * heroWeight : 0;
-      const targetY = -0.4 + Math.sin(s * Math.PI * 2.2) * 1.5 + narrowDrop;
-      root.current.position.y += (targetY - root.current.position.y) * damp * 0.4;
-
-      // Grows once past the hero — the core is the environment for the rest
-      // of the page, so it should read larger, not shrink away.
-      const base = isNarrow ? 0.58 : 0.92;
-      const target = base * (1 + (1 - heroWeight) * 0.32);
+      root.current.position.x += (offsetX - root.current.position.x) * damp * 0.6;
+      root.current.position.y += (mix(1) + narrowDrop - root.current.position.y) * damp * 0.6;
       root.current.scale.setScalar(
-        THREE.MathUtils.lerp(root.current.scale.x || base, target, damp * 0.4),
+        THREE.MathUtils.lerp(root.current.scale.x || scale, scale, damp * 0.6),
       );
-      if (!reducedMotion) root.current.rotation.y = s * Math.PI * 1.6;
+      if (!reducedMotion) {
+        root.current.rotation.y += (mix(6) - root.current.rotation.y) * damp * 0.6;
+      }
     }
 
     // --- camera rig ------------------------------------------------------
-    // A slow arc through the scroll, plus a light pointer parallax on top.
-    target.current.x = Math.sin(s * Math.PI * 1.1) * 2.0 + sceneState.smoothX * 0.8;
-    target.current.y = 0.4 - s * 1.2 - sceneState.smoothY * 0.6;
-    target.current.z = 12 + Math.sin(s * Math.PI) * 3.5;
+    // Flies to a new viewpoint for each slide, with a light pointer parallax.
+    target.current.x = mix(3) + sceneState.smoothX * 0.8;
+    target.current.y = mix(4) - sceneState.smoothY * 0.6;
+    target.current.z = mix(5);
 
-    camera.position.x += (target.current.x - camera.position.x) * damp * 0.35;
-    camera.position.y += (target.current.y - camera.position.y) * damp * 0.35;
-    camera.position.z += (target.current.z - camera.position.z) * damp * 0.35;
+    camera.position.x += (target.current.x - camera.position.x) * damp * 0.55;
+    camera.position.y += (target.current.y - camera.position.y) * damp * 0.55;
+    camera.position.z += (target.current.z - camera.position.z) * damp * 0.55;
 
     // Look at the world origin, NOT at the group. Aiming the camera at the
     // group would rotate it back into frame and cancel the offset above,
@@ -116,10 +123,9 @@ export function AIScene({ tier, reducedMotion }: { tier: PerfTier; reducedMotion
       {/* World-space environment, deliberately outside the swept group so it
           stays put while the core moves through it. The drifting wireframe
           shards that used to live here are gone: at hero scale they crossed the
-          headline and read as clutter rather than as depth. Stars and a few
-          distant light columns do the same job without competing. */}
+          headline and read as clutter rather than as depth. A few stars do the
+          same job without competing. */}
       <ParticleField count={budget.particles} reducedMotion={reducedMotion} />
-      {tier !== "low" && <DataStreams count={budget.streams} reducedMotion={reducedMotion} />}
     </>
   );
 }

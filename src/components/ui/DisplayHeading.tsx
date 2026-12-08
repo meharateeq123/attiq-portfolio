@@ -8,7 +8,8 @@ import {
   type HTMLAttributes,
   type Ref,
 } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { whenShown } from "@/lib/when-shown";
 
 /** See the note in Reveal: a polymorphic `as` needs a permissive prop shape. */
 type PolymorphicTag = ComponentType<HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> }>;
@@ -54,9 +55,11 @@ export function DisplayHeading({
       return;
     }
 
+    let tween: gsap.core.Tween | undefined;
     const ctx = gsap.context(() => {
       gsap.set(words, { yPercent: 118, opacity: 0 });
-      gsap.to(words, {
+      tween = gsap.to(words, {
+        paused: trigger,
         yPercent: 0,
         opacity: 1,
         duration: 1.25,
@@ -64,13 +67,12 @@ export function DisplayHeading({
         // Overlapping words read as one motion rather than a queue.
         stagger: 0.075,
         ease: "expo.out",
-        ...(trigger ? { scrollTrigger: { trigger: el, start: "top 84%", once: true } } : {}),
       });
     }, el);
 
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const off = trigger ? whenShown(el, () => tween?.play()) : () => {};
     return () => {
-      cancelAnimationFrame(id);
+      off();
       ctx.revert();
     };
   }, [delay, trigger]);

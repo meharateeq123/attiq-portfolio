@@ -9,7 +9,8 @@ import {
   type Ref,
   type ReactNode,
 } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { whenShown } from "@/lib/when-shown";
 
 type Variant = "up" | "fade" | "mask" | "scale" | "left";
 
@@ -42,9 +43,7 @@ export function Reveal({
   delay = 0,
   duration = 1.05,
   stagger,
-  start = "top 86%",
   className,
-  once = true,
 }: {
   children: ReactNode;
   as?: ElementType;
@@ -53,9 +52,7 @@ export function Reveal({
   duration?: number;
   /** When set, animates direct children with this stagger instead of the wrapper. */
   stagger?: number;
-  start?: string;
   className?: string;
-  once?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const Tag = asTag as PolymorphicTag;
@@ -70,6 +67,7 @@ export function Reveal({
       return;
     }
 
+    let tween: gsap.core.Tween | undefined;
     const ctx = gsap.context(() => {
       const staggered = stagger !== undefined;
       const targets = staggered ? Array.from(el.children) : el;
@@ -80,7 +78,8 @@ export function Reveal({
       // wrapper itself animates, doing that here would cancel its own fade.
       if (staggered) gsap.set(el, { opacity: 1 });
 
-      gsap.to(targets, {
+      tween = gsap.to(targets, {
+        paused: true,
         y: 0,
         x: 0,
         yPercent: 0,
@@ -90,17 +89,15 @@ export function Reveal({
         delay,
         stagger: stagger ?? 0,
         ease: "expo.out",
-        scrollTrigger: { trigger: el, start, once, toggleActions: "play none none none" },
       });
     }, el);
 
-    // Newly mounted triggers need a measure pass once layout settles.
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    const off = whenShown(el, () => tween?.play());
     return () => {
-      cancelAnimationFrame(id);
+      off();
       ctx.revert();
     };
-  }, [variant, delay, duration, stagger, start, once]);
+  }, [variant, delay, duration, stagger]);
 
   return (
     <Tag ref={ref} data-reveal className={className}>

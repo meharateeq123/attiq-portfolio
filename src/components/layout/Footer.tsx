@@ -8,7 +8,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="above relative border-t border-[color:var(--line)] bg-[rgba(3,5,11,0.86)] px-5 py-10 sm:px-8 lg:px-14 xl:px-20">
+    <footer className="above relative border-t border-[color:var(--line)] bg-[rgba(15,23,51,0.86)] px-5 py-10 sm:px-8 lg:px-14 xl:px-20">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1.5">
           <span className="font-display text-base font-extrabold tracking-[0.14em] text-text">
