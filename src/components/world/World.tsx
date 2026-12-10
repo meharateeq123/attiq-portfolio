@@ -6,6 +6,7 @@ import { gsap } from "@/lib/gsap";
 import { profile } from "@/config/site";
 import { sceneState } from "@/lib/scene-state";
 import { captions } from "./captions";
+import { Logo } from "./Logo";
 import { STEPS, indexOf } from "./steps";
 import "./world.css";
 
@@ -191,7 +192,7 @@ export function World() {
 
       <header className="w-head" style={accent}>
         <button className="w-brand" onClick={() => go(0)} aria-label="Home">
-          <i>{profile.initials}</i>
+          <i><Logo /></i>
           <span>
             <b>{profile.name}</b>
             <small>{profile.role}</small>
@@ -239,7 +240,7 @@ export function World() {
       </footer>
 
       <div className="w-loader" data-done={ready} aria-hidden>
-        <i>{profile.initials}</i>
+        <i><Logo /></i>
         <p>{profile.name}</p>
         <span />
       </div>

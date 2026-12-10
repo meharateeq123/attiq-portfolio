@@ -482,7 +482,7 @@ body {
     letter-spacing: 0.08em;
     font-size: 0.62rem;
   }
-  /* The initials already lead home. */
+  /* The logo already leads home. */
   .w-head nav button:first-child {
     display: none;
   }
@@ -677,4 +677,10 @@ body {
   .w-step[data-live="true"] > div > * {
     animation: none;
   }
+}
+
+.w-brand i svg,
+.w-loader i svg {
+  width: 72%;
+  height: 72%;
 }
