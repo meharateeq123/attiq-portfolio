@@ -39,24 +39,27 @@ type View = {
   tallLook: number;
   /** Half the width of the scene, which a tall screen has to fit. */
   half: number;
-  /** Tall screens: how far up the screen the scene is lifted. */
-  lift: number;
+  /** Half the height of the scene, which the space above the caption card has to fit. */
+  rise: number;
 };
 
-const view = (side: number, height: number, distance: number, look: number, tallLook: number, half: number, lift = 0.19): View => ({ side, height, distance, look, tallLook, half, lift });
+const view = (side: number, height: number, distance: number, look: number, tallLook: number, half: number, rise: number): View => ({ side, height, distance, look, tallLook, half, rise });
 
 const VIEW: Record<(typeof STEPS)[number]["id"], View> = {
-  hero: view(1.2, 3.3, 10.2, 1, 0.8, 2.7),
-  about: view(0.6, 3, 11.4, 1.5, 1.6, 3),
-  courses: view(-0.8, 2.9, 11.4, 1.5, 1.7, 3, 0.23),
-  build: view(-0.4, 2.4, 14.4, 1.7, 1.7, 3.45),
-  agentic: view(0.8, 3.4, 11.8, 1.7, 1.9, 2.9),
-  work: view(0.6, 2.4, 13.4, 1.9, 1.9, 3.45),
-  "work-2": view(-1, 2.4, 13.4, 1.7, 1.7, 3.45),
-  stack: view(0, 1.6, 16.4, -0.4, 0.5, 4.1, 0.23),
-  impact: view(-1.2, 2.8, 11.4, 1.5, 1.7, 3),
-  contact: view(0.8, 2.8, 11.6, 1.7, 1.9, 2.7),
+  hero: view(1.2, 3.3, 10.2, 1, 0.8, 2.7, 1.7),
+  about: view(0.6, 3, 11.4, 1.5, 1.6, 3, 2.3),
+  courses: view(-0.8, 2.9, 11.4, 1.5, 1.6, 3, 2.3),
+  build: view(-0.4, 2.4, 14.4, 1.7, 1.7, 3.45, 2.9),
+  agentic: view(0.8, 3.4, 11.8, 1.7, 2, 2.9, 2.6),
+  work: view(0.6, 2.4, 13.4, 1.9, 2.1, 3.45, 2.8),
+  "work-2": view(-1, 2.4, 13.4, 1.7, 1.7, 3.45, 2.5),
+  stack: view(0, 1.6, 16.4, -0.4, 0.55, 4.1, 3.5),
+  impact: view(-1.2, 2.8, 11.4, 1.5, 1.6, 3, 2.3),
+  contact: view(0.8, 2.8, 11.6, 1.7, 1.8, 2.7, 2.4),
 };
+
+/** Room kept clear for the header on tall screens, in pixels. */
+const HEADER = 66;
 
 function Journey({ still }: { still: boolean }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -65,6 +68,7 @@ function Journey({ still }: { still: boolean }) {
   const stations = useRef<(THREE.Group | null)[]>([]);
   const aim = useRef(new THREE.Vector3());
   const motion = useRef({ at: 0, arc: 0 });
+  const smooth = useRef<number[]>([]);
 
   useLayoutEffect(() => {
     if (size.width >= size.height) camera.clearViewOffset();
@@ -77,12 +81,22 @@ function Journey({ still }: { still: boolean }) {
     const aspect = size.width / size.height;
     const tall = aspect < 1;
 
+    // Tall screens: the scene lives between the header and the top of the caption card.
+    const H = size.height;
+    const cards = sceneState.tops;
+    const top = (k: number) => {
+      const target = cards[k] ?? H * 0.5;
+      const from = smooth.current[k] ?? target;
+      return (smooth.current[k] = from + (target - from) * (1 - Math.exp(-dt * 10)));
+    };
+
     const pose = (k: number) => {
       const [x] = stationAt(k);
       const v = VIEW[STEPS[k].id];
       if (tall) {
-        const d = Math.max(v.distance, v.half / (SPREAD * aspect));
-        return [x, v.height, d, x, v.tallLook];
+        const room = Math.max(120, top(k) - HEADER);
+        const d = Math.max(v.distance, v.half / (SPREAD * aspect), (v.rise * H) / (room * SPREAD));
+        return [x, v.height, d, x, v.tallLook, H / 2 - (HEADER + room / 2)];
       }
       // Wide screens look left of the desk so the caption has its own side.
       const d = v.distance * Math.max(1, 1.62 / aspect);
@@ -108,10 +122,7 @@ function Journey({ still }: { still: boolean }) {
     camera.lookAt(aim.current);
 
     // Tall screens show the scene in the upper part, leaving the lower for words.
-    if (tall) {
-      const lift = THREE.MathUtils.lerp(VIEW[STEPS[i].id].lift, VIEW[STEPS[i + 1].id].lift, t);
-      camera.setViewOffset(size.width, size.height, 0, size.height * lift, size.width, size.height);
-    }
+    if (tall) camera.setViewOffset(size.width, H, 0, mix(5), size.width, H);
 
     const fog = scene.fog as THREE.Fog | null;
     if (fog) {

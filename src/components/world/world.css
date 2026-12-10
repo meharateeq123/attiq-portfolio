@@ -636,6 +636,43 @@ body {
   }
 }
 
+/* Shorter phones (or a browser with its bars showing): tighter cards. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .w-step {
+    padding: 0.95rem 1rem 0.7rem;
+  }
+  .w-title {
+    font-size: min(8vw, 4.2vh, 2.3rem);
+    margin-bottom: 0.4rem;
+  }
+  .w-name {
+    font-size: min(13vw, 7vh, 4rem);
+  }
+  .w-step:not([data-id="hero"]) .w-body {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    margin-bottom: 0.45rem;
+  }
+  .w-list li {
+    padding: 0.4rem 0.6rem;
+  }
+  .w-list b {
+    font-size: 0.72rem;
+  }
+  .w-group {
+    padding: 0.3rem 0 0.1rem;
+  }
+  .w-chips li {
+    padding: 0.14rem 0.5rem;
+    font-size: 0.62rem;
+  }
+  .w-actions {
+    margin: 0.5rem 0;
+  }
+  .w-stats strong {
+    font-size: 1.25rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .w-step[data-live="true"] > div > * {
     animation: none;

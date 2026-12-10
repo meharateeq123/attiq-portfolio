@@ -23,6 +23,8 @@ export const sceneState = {
   /** Set false when the tab is hidden so the render loop can idle. */
   /** True while the camera is travelling between stops. */
   moving: false,
+  /** Tall screens: where each caption card begins, in pixels from the top. */
+  tops: [] as number[],
   visible: true,
 };
 

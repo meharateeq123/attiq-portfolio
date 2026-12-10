@@ -51,6 +51,20 @@ export function World() {
     // Never leave the visitor behind a loader if the graphics card is slow to answer.
     const fallback = window.setTimeout(() => setReady(true), 7000);
 
+    // Tell the camera where each caption card starts, so the scene fits above it.
+    const measure = () => {
+      boxes.current.forEach((box, i) => {
+        if (!box) return;
+        const gap = parseFloat(getComputedStyle(box).bottom);
+        sceneState.tops[i] = Number.isNaN(gap) ? window.innerHeight : window.innerHeight - gap - box.offsetHeight;
+      });
+    };
+    measure();
+    const sizes = new ResizeObserver(measure);
+    boxes.current.forEach((box) => box && sizes.observe(box));
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure);
+
     let x = goal.current;
     let v = 0;
     let nudge = 0;
@@ -153,6 +167,8 @@ export function World() {
     window.addEventListener("pointermove", look, passive);
     return () => {
       window.clearTimeout(fallback);
+      sizes.disconnect();
+      window.removeEventListener("resize", measure);
       gsap.ticker.remove(tick);
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("touchstart", start);
